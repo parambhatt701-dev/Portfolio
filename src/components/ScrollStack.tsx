@@ -217,6 +217,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   }, [handleScroll]);
 
   useLayoutEffect(() => {
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
     const cards = Array.from(
       document.querySelectorAll('.scroll-stack-card')
     ) as HTMLElement[];
@@ -231,7 +232,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
 
     cards.forEach((card, i) => {
       card.style.zIndex = `${i + 1}`;
-      if (i < cards.length - 1) {
+      if (!isMobile && i < cards.length - 1) {
         card.style.marginBottom = `${itemDistance}px`;
       }
       card.style.willChange = 'transform, filter';
@@ -241,8 +242,12 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
       card.style.perspective = '1000px';
     });
 
-    setupLenis();
-    updateCardTransforms();
+    // The stacked, pinned interaction is designed for a mouse wheel. On phones,
+    // cards stay in the normal document flow so swiping always moves naturally.
+    if (!isMobile) {
+      setupLenis();
+      updateCardTransforms();
+    }
 
     return () => {
       if (animationFrameRef.current) {
